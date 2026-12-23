@@ -161,11 +161,23 @@ export const createFilesystemStore = (rootPath: string) =>
 
           for (const node of nodes) {
             const normalizedPath = normalizePath(node.path)
+            const existingNode = state.nodes.get(normalizedPath)
 
-            state.nodes.set(normalizedPath, {
-              ...node,
-              path: normalizedPath,
-            })
+            // Listing a directory says nothing about its subdirectories'
+            // contents, so a refresh must not reset the ones already loaded.
+            if (node.type === 'dir' && existingNode?.type === 'dir') {
+              state.nodes.set(normalizedPath, {
+                ...node,
+                path: normalizedPath,
+                children: existingNode.children,
+                isExpanded: existingNode.isExpanded,
+              })
+            } else {
+              state.nodes.set(normalizedPath, {
+                ...node,
+                path: normalizedPath,
+              })
+            }
 
             if (normalizedPath !== normalizedParentPath) {
               childrenSet.add(normalizedPath)

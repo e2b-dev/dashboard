@@ -121,4 +121,51 @@ describe('SandboxManager E2B SDK surface', () => {
     manager.stopWatching()
     expect(watchHandle.stop).toHaveBeenCalled()
   })
+
+  it('keeps an expanded directory open when its parent is refreshed', async () => {
+    let watcherCallback:
+      | ((event: { type: FilesystemEventType; name: string }) => void)
+      | undefined
+
+    const listings: Record<string, { type: string; name: string }[]> = {
+      '/home/user': [{ type: 'dir', name: 'src' }],
+      '/home/user/src': [{ type: 'file', name: 'index.ts' }],
+    }
+    const sandbox = {
+      files: {
+        watchDir: vi.fn(async (_path, callback) => {
+          watcherCallback = callback
+          return { stop: vi.fn() }
+        }),
+        list: vi.fn(async (path: string) =>
+          (listings[path] ?? []).map((entry) => ({
+            ...entry,
+            path: `${path}/${entry.name}`,
+          }))
+        ),
+      },
+    } as unknown as Sandbox
+
+    const store = createStore()
+    const manager = new SandboxManager(store, sandbox, '/home/user')
+    await waitForPendingWork()
+
+    await manager.loadDirectory('/home/user')
+    store.getState().setExpanded('/home/user/src', true)
+    await manager.loadDirectory('/home/user/src')
+
+    listings['/home/user']?.push({ type: 'file', name: 'new.txt' })
+    watcherCallback?.({ type: FilesystemEventType.CREATE, name: 'new.txt' })
+    await vi.waitFor(() =>
+      expect(store.getState().getNode('/home/user/new.txt')).toBeDefined()
+    )
+
+    expect(store.getState().isExpanded('/home/user/src')).toBe(true)
+    expect(
+      store
+        .getState()
+        .getChildren('/home/user/src')
+        .map((node) => node.name)
+    ).toEqual(['index.ts'])
+  })
 })
