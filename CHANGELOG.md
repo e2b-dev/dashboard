@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.3](https://github.com/e2b-dev/dashboard/compare/v0.5.2...v0.5.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* remove npm from the dashboard runtime image ([#555](https://github.com/e2b-dev/dashboard/issues/555)) ([e667807](https://github.com/e2b-dev/dashboard/commit/e667807456e44face41563dc208a50a0ee2791ab))
+
 ## [0.5.2](https://github.com/e2b-dev/dashboard/compare/v0.5.1...v0.5.2) (2026-11-09)
 
 
