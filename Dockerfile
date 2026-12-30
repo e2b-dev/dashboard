@@ -34,6 +34,9 @@ RUN PUBLIC_E2B_DOMAIN=build.invalid node node_modules/next/dist/bin/next build -
 
 FROM node:22-bookworm-slim AS runtime
 
+# server.js runs under node alone, so the image does not ship npm.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 WORKDIR /app
 
 ENV NODE_ENV=production
