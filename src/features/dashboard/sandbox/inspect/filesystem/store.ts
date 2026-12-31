@@ -211,6 +211,7 @@ export const createFilesystemStore = (rootPath: string) =>
             ) {
               state.nodes.delete(nodePath)
               state.loadingPaths.delete(nodePath)
+              state.loadedPaths.delete(nodePath)
               state.errorPaths.delete(nodePath)
 
               if (state.selectedPath === nodePath) {
